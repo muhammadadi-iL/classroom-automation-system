@@ -18,7 +18,7 @@
       <h2>{{ room.code }}</h2>
       <p>Capacity {{ room.capacity }}</p>
       {% if room.current %}
-        <p class="pill live">In session · {{ room.current.course_code }}</p>
+        <p class="pill {{ room.current.status }}">{{ status_label(room.current.status) }} · {{ room.current.course_code }}</p>
       {% else %}
         <p class="pill upcoming">Free right now</p>
       {% endif %}

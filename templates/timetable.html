@@ -16,10 +16,10 @@
         {% for item in by_day[day_index] %}
           <article class="slot">
             <strong>{{ item.start_time }} – {{ item.end_time }}</strong>
-            <span>{{ item.course_code }}</span>
+            <span class="slot-code">{{ item.course_code }}</span>
             <span>{{ item.course_title }}</span>
-            <span>{{ item.faculty_name }}</span>
-            <span>{{ item.room_code }}</span>
+            <span class="muted">{{ item.faculty_name }}</span>
+            <span class="slot-room">{{ item.room_code }}</span>
           </article>
         {% endfor %}
       {% else %}

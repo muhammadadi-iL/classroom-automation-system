@@ -13,7 +13,7 @@
     <input type="hidden" name="user_id" value="{{ person.id }}">
     <p class="role">{{ person.title }}</p>
     <h2>{{ person.name }}</h2>
-    <p>{{ person.department }}</p>
+    <p class="muted">{{ person.department }}</p>
     <button type="submit">Enter as {{ person.title }}</button>
   </form>
   {% endfor %}

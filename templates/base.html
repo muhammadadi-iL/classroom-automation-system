@@ -9,28 +9,31 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">CAS</span>
-      <div>
-        <p class="eyebrow">{{ group_name }}</p>
-        <strong>{{ project_name }}</strong>
+    <div class="top-inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">CAS</span>
+        <div>
+          <p class="eyebrow">{{ group_name }}</p>
+          <strong>{{ project_name }}</strong>
+        </div>
       </div>
+      {% if current_user %}
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="campus-nav">Menu</button>
+      <nav class="nav" id="campus-nav" aria-label="Campus">
+        <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('live_board') }}" class="{{ 'active' if request.endpoint == 'live_board' }}">Live classes</a>
+        <a href="{{ url_for('timetable') }}" class="{{ 'active' if request.endpoint == 'timetable' }}">Timetable</a>
+        <a href="{{ url_for('rooms') }}" class="{{ 'active' if request.endpoint == 'rooms' }}">Rooms</a>
+        <a href="{{ url_for('tickets') }}" class="{{ 'active' if request.endpoint in ['tickets', 'ticket_detail', 'new_ticket'] }}">Tickets</a>
+      </nav>
+      <div class="who">
+        <span>{{ current_user.name }} · {{ current_user.title }}</span>
+        <form method="post" action="{{ url_for('leave') }}">
+          <button type="submit" class="ghost">Switch account</button>
+        </form>
+      </div>
+      {% endif %}
     </div>
-    {% if current_user %}
-    <nav class="nav" aria-label="Campus">
-      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
-      <a href="{{ url_for('live_board') }}" class="{{ 'active' if request.endpoint == 'live_board' }}">Live classes</a>
-      <a href="{{ url_for('timetable') }}" class="{{ 'active' if request.endpoint == 'timetable' }}">Timetable</a>
-      <a href="{{ url_for('rooms') }}" class="{{ 'active' if request.endpoint == 'rooms' }}">Rooms</a>
-      <a href="{{ url_for('tickets') }}" class="{{ 'active' if request.endpoint in ['tickets', 'ticket_detail', 'new_ticket'] }}">Tickets</a>
-    </nav>
-    <div class="who">
-      <span>{{ current_user.name }} · {{ current_user.title }}</span>
-      <form method="post" action="{{ url_for('leave') }}">
-        <button type="submit" class="ghost">Switch account</button>
-      </form>
-    </div>
-    {% endif %}
   </header>
 
   <main id="main" class="wrap">
@@ -51,5 +54,6 @@
     <span>University lab demo · Flask debug server · {{ group_name }}</span>
     <span>Campus time {{ campus_now.strftime('%A, %d %b %Y %H:%M') }} PKT</span>
   </footer>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

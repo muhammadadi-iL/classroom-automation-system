@@ -189,7 +189,7 @@ Colab only runs the project. The portal itself is this Python Flask app.
 
 ## Run the tests
 
-After the packages are installed:
+After the packages in `requirements.txt` are installed:
 
 ```bash
 python -m pytest -q

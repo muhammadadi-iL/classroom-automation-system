@@ -19,7 +19,7 @@
   <div><dt>Opened by</dt><dd>{{ ticket.creator_name }}</dd></div>
 </dl>
 
-<section>
+<section class="panel">
   <h2>Ticket history</h2>
   <ol class="history">
     {% for update in updates %}
@@ -34,7 +34,7 @@
 </section>
 
 {% if can_update %}
-<form method="post" class="form">
+<form method="post" class="form update-form">
   <h2>Update ticket</h2>
   <label>Status
     <select name="status">

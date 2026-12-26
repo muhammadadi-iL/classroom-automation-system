@@ -1,7 +1,7 @@
 <article class="classcard {{ item.status }}">
   <div class="classmeta">
     <span class="pill {{ item.status }}">{{ status_label(item.status) }}</span>
-    <span>{{ item.start_time }} – {{ item.end_time }}</span>
+    <span class="muted">{{ item.start_time }} – {{ item.end_time }}</span>
   </div>
   <h3>{{ item.course_code }} · {{ item.course_title }}</h3>
   <p>{{ item.faculty_name }} · {{ item.room_code }}, {{ item.building }}</p>

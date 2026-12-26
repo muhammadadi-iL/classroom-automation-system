@@ -144,6 +144,31 @@ def decorate_classes(rows, session_day, when) -> list[dict]:
     return decorated
 
 
+def parse_optional_id(value: str | None) -> int | None | bool:
+    if not value:
+        return None
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return False
+    return parsed if parsed > 0 else False
+
+
+def record_exists(table: str, record_id: int) -> bool:
+    allowed = {"rooms", "courses", "timetable"}
+    if table not in allowed:
+        raise ValueError("Unsupported lookup table")
+    return db.query_one(f"SELECT id FROM {table} WHERE id = ?", (record_id,)) is not None
+
+
+def room_code_parts(code: str) -> set[str]:
+    return {part.strip() for part in (code or "").split(",") if part.strip()}
+
+
+def rooms_overlap(left: str, right: str) -> bool:
+    return bool(room_code_parts(left) & room_code_parts(right))
+
+
 def ticket_rows(where: str = "1=1", params: tuple = ()) -> list:
     return db.query(
         f"""
@@ -254,19 +279,33 @@ def rooms():
     classes = []
     if session_day.weekday() not in (1, 5, 6):
         classes = decorate_classes(timetable_rows(session_day.weekday()), session_day, when)
+    open_maintenance = db.query(
+        """SELECT tk.room_id, r.code AS room_code
+           FROM tickets tk
+           JOIN rooms r ON r.id = tk.room_id
+           WHERE tk.kind = 'maintenance' AND tk.status IN ('open', 'in_progress')"""
+    )
     room_cards = []
     for room in db.query("SELECT * FROM rooms ORDER BY code"):
-        current = next((item for item in classes if item["room_id"] == room["id"] and item["status"] == "live"), None)
-        open_maint = db.query_one(
-            """SELECT COUNT(*) AS n FROM tickets
-               WHERE room_id = ? AND kind = 'maintenance' AND status IN ('open', 'in_progress')""",
-            (room["id"],),
+        current = next(
+            (
+                item
+                for item in classes
+                if item["status"] in ("live", "delayed")
+                and (item["room_id"] == room["id"] or rooms_overlap(item["room_code"], room["code"]))
+            ),
+            None,
+        )
+        open_count = sum(
+            1
+            for ticket in open_maintenance
+            if ticket["room_id"] == room["id"] or rooms_overlap(ticket["room_code"], room["code"])
         )
         room_cards.append(
             {
                 **dict(room),
                 "current": current,
-                "open_maintenance": open_maint["n"] if open_maint else 0,
+                "open_maintenance": open_count,
             }
         )
     return render_template("rooms.html", rooms=room_cards)
@@ -297,7 +336,12 @@ def mark_class(slot_id: int):
         flash("Add a short reason when a class is off.", "error")
         return redirect(url_for("live_board"))
 
-    session_day = db.today().isoformat()
+    today = db.today()
+    if today.weekday() != slot["day_of_week"]:
+        flash("This class is not on the timetable for today.", "error")
+        return redirect(url_for("live_board"))
+
+    session_day = today.isoformat()
     existing = db.query_one(
         "SELECT id FROM class_sessions WHERE timetable_id = ? AND session_date = ?",
         (slot_id, session_day),
@@ -392,9 +436,21 @@ def new_ticket():
         title = (request.form.get("title") or "").strip()
         description = (request.form.get("description") or "").strip()
         priority = request.form.get("priority", "medium")
-        room_id = request.form.get("room_id") or None
-        course_id = request.form.get("course_id") or None
-        timetable_id = request.form.get("timetable_id") or None
+        room_id = parse_optional_id(request.form.get("room_id"))
+        course_id = parse_optional_id(request.form.get("course_id"))
+        timetable_id = parse_optional_id(request.form.get("timetable_id"))
+        if room_id is False or course_id is False or timetable_id is False:
+            flash("Choose a valid room, course, or timetable slot.", "error")
+            return redirect(url_for("new_ticket"))
+        if room_id and not record_exists("rooms", room_id):
+            flash("That room is not on the campus list.", "error")
+            return redirect(url_for("new_ticket"))
+        if course_id and not record_exists("courses", course_id):
+            flash("That course is not on the campus list.", "error")
+            return redirect(url_for("new_ticket"))
+        if timetable_id and not record_exists("timetable", timetable_id):
+            flash("That timetable slot is not on the campus list.", "error")
+            return redirect(url_for("new_ticket"))
 
         allowed_categories = {key for key, _ in CLASS_CATEGORIES + MAINTENANCE_CATEGORIES}
         if kind not in ("class_off", "maintenance") or category not in allowed_categories:
@@ -431,9 +487,9 @@ def new_ticket():
                 category,
                 title,
                 description,
-                int(room_id) if room_id else None,
-                int(course_id) if course_id else None,
-                int(timetable_id) if timetable_id else None,
+                room_id,
+                course_id,
+                timetable_id,
                 g.user["id"],
                 priority,
                 db.stamp(),
@@ -455,7 +511,7 @@ def new_ticket():
         slots=slots,
         class_categories=CLASS_CATEGORIES,
         maintenance_categories=MAINTENANCE_CATEGORIES,
-        prefill_kind=request.args.get("kind", "class_off"),
+        prefill_kind=request.args.get("kind") if request.args.get("kind") in ("class_off", "maintenance") else "class_off",
         prefill_slot=request.args.get("slot", ""),
     )
 
