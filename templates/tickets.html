@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Tickets · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div>
+    <p class="eyebrow">Help desk</p>
+    <h1>Class and maintenance tickets</h1>
+    <p class="lede">
+      {% if current_user.role == 'maintenance' %}
+        Maintenance staff see room and equipment tickets only. Class-off tickets stay with faculty and the academic office.
+      {% elif current_user.role == 'student' %}
+        You can see the tickets you opened. Class-off tickets cover a missing lecture. Maintenance tickets cover rooms and equipment.
+      {% else %}
+        Class-off tickets cover a missing lecture. Maintenance tickets cover rooms and equipment.
+      {% endif %}
+    </p>
+  </div>
+  {% if current_user.role != 'maintenance' %}
+    <a class="button" href="{{ url_for('new_ticket') }}">Generate ticket</a>
+  {% endif %}
+</section>
+
+<form class="filters" method="get">
+  <label>Type
+    <select name="kind">
+      <option value="">All types</option>
+      {% if current_user.role != 'maintenance' %}
+      <option value="class_off" {{ 'selected' if kind == 'class_off' }}>Class off</option>
+      {% endif %}
+      <option value="maintenance" {{ 'selected' if kind == 'maintenance' }}>Maintenance</option>
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">All statuses</option>
+      <option value="open" {{ 'selected' if status == 'open' }}>Open</option>
+      <option value="in_progress" {{ 'selected' if status == 'in_progress' }}>In progress</option>
+      <option value="resolved" {{ 'selected' if status == 'resolved' }}>Resolved</option>
+      <option value="closed" {{ 'selected' if status == 'closed' }}>Closed</option>
+    </select>
+  </label>
+  <button type="submit">Filter</button>
+</form>
+
+{% if tickets %}
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket</th>
+          <th>Type</th>
+          <th>Room</th>
+          <th>Status</th>
+          <th>Opened by</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr>
+            <td><a href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">{{ ticket.title }}</a></td>
+            <td>{{ 'Class off' if ticket.kind == 'class_off' else 'Maintenance' }}</td>
+            <td>{{ ticket.room_code or '—' }}</td>
+            <td><span class="pill {{ ticket.status }}">{{ status_label(ticket.status) }}</span></td>
+            <td>{{ ticket.creator_name }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="empty">No tickets match this filter.</p>
+{% endif %}
+{% endblock %}

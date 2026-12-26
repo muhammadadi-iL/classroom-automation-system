@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div>
+    <p class="eyebrow">Today on campus</p>
+    <h1>Hello, {{ current_user.name }}</h1>
+    <p class="lede">Live class status, timetable, and tickets for class-off and maintenance work.</p>
+  </div>
+  {% if current_user.role != 'maintenance' %}
+  <a class="button" href="{{ url_for('new_ticket') }}">Generate ticket</a>
+  {% endif %}
+</section>
+
+{% if notice %}
+<p class="banner">{{ notice }}</p>
+{% endif %}
+
+<section class="stats">
+  <article><span>Classes today</span><strong>{{ stats.today }}</strong></article>
+  <article><span>In session</span><strong>{{ stats.live }}</strong></article>
+  <article><span>Class off</span><strong>{{ stats.off }}</strong></article>
+  <article><span>Open tickets</span><strong>{{ stats.open_tickets }}</strong></article>
+</section>
+
+<section class="split">
+  <div>
+    <div class="sectionhead">
+      <h2>Live board</h2>
+      <a href="{{ url_for('live_board') }}">Open full board</a>
+    </div>
+    {% if today_classes %}
+      <div class="stack">
+        {% for item in today_classes %}
+          {% include "partials/class_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No lectures are listed for today.</p>
+    {% endif %}
+  </div>
+  <div>
+    <div class="sectionhead">
+      <h2>Recent tickets</h2>
+      <a href="{{ url_for('tickets') }}">All tickets</a>
+    </div>
+    {% if tickets %}
+      <div class="stack">
+        {% for ticket in tickets %}
+          <a class="ticket" href="{{ url_for('ticket_detail', ticket_id=ticket.id) }}">
+            <span class="pill {{ ticket.status }}">{{ status_label(ticket.status) }}</span>
+            <strong>{{ ticket.title }}</strong>
+            <span>{{ 'Class off' if ticket.kind == 'class_off' else 'Maintenance' }} · {{ ticket.room_code or 'Campus' }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">No tickets yet. Generate one if a class is off or a room needs repair.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

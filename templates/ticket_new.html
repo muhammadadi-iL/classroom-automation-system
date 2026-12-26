@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Generate ticket · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div>
+    <p class="eyebrow">New report</p>
+    <h1>Generate a ticket</h1>
+    <p class="lede">Use class off when the lecture is not being held. Use maintenance for projector, AC, lights, furniture, or network issues.</p>
+  </div>
+</section>
+
+<form method="post" class="form">
+  <label>Ticket type
+    <select name="kind" id="kind">
+      <option value="class_off" {{ 'selected' if prefill_kind == 'class_off' }}>Class off / faculty not taking class</option>
+      <option value="maintenance" {{ 'selected' if prefill_kind == 'maintenance' }}>Maintenance</option>
+    </select>
+  </label>
+  <label>Category
+    <select name="category" id="category">
+      {% for key, label in class_categories %}
+        <option value="{{ key }}" data-kind="class_off">{{ label }}</option>
+      {% endfor %}
+      {% for key, label in maintenance_categories %}
+        <option value="{{ key }}" data-kind="maintenance">{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Title
+    <input name="title" required minlength="4" maxlength="120" placeholder="Short summary">
+  </label>
+  <label>Description
+    <textarea name="description" required minlength="10" rows="5" placeholder="What happened, which class, and who was waiting"></textarea>
+  </label>
+  <label>Room
+    <select name="room_id">
+      <option value="">Select room</option>
+      {% for room in rooms %}
+        <option value="{{ room.id }}">{{ room.code }} · {{ room.building }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Course
+    <select name="course_id">
+      <option value="">Select course</option>
+      {% for course in courses %}
+        <option value="{{ course.id }}">{{ course.code }} · {{ course.title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Timetable slot
+    <select name="timetable_id">
+      <option value="">Optional</option>
+      {% for slot in slots %}
+        <option value="{{ slot.id }}" {{ 'selected' if prefill_slot == slot.id|string }}>
+          {{ days[slot.day_of_week] }} {{ slot.start_time }} · {{ slot.course_code }} · {{ slot.room_code }}
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Priority
+    <select name="priority">
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+      <option value="low">Low</option>
+    </select>
+  </label>
+  <button type="submit">Generate ticket</button>
+</form>
+<script>
+  const kind = document.getElementById("kind");
+  const category = document.getElementById("category");
+  function syncCategories() {
+    const current = kind.value;
+    [...category.options].forEach((option) => {
+      option.hidden = option.dataset.kind !== current;
+    });
+    const visible = [...category.options].find((option) => !option.hidden);
+    if (visible) category.value = visible.value;
+  }
+  kind.addEventListener("change", syncCategories);
+  syncCategories();
+</script>
+{% endblock %}

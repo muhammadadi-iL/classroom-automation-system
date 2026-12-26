@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Enter · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">University assignment portal</p>
+  <h1>See which class is running, which class is off, and which room needs maintenance.</h1>
+  <p class="lede">This lab build uses demo accounts so you can show student, faculty, maintenance, and admin views on one PC. No password is required.</p>
+</section>
+
+<section class="accounts">
+  {% for person in people %}
+  <form method="post" action="{{ url_for('enter') }}" class="account">
+    <input type="hidden" name="user_id" value="{{ person.id }}">
+    <p class="role">{{ person.title }}</p>
+    <h2>{{ person.name }}</h2>
+    <p>{{ person.department }}</p>
+    <button type="submit">Enter as {{ person.title }}</button>
+  </form>
+  {% endfor %}
+</section>
+{% endblock %}

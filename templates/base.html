@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ project_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">CAS</span>
+      <div>
+        <p class="eyebrow">{{ group_name }}</p>
+        <strong>{{ project_name }}</strong>
+      </div>
+    </div>
+    {% if current_user %}
+    <nav class="nav" aria-label="Campus">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">Dashboard</a>
+      <a href="{{ url_for('live_board') }}" class="{{ 'active' if request.endpoint == 'live_board' }}">Live classes</a>
+      <a href="{{ url_for('timetable') }}" class="{{ 'active' if request.endpoint == 'timetable' }}">Timetable</a>
+      <a href="{{ url_for('rooms') }}" class="{{ 'active' if request.endpoint == 'rooms' }}">Rooms</a>
+      <a href="{{ url_for('tickets') }}" class="{{ 'active' if request.endpoint in ['tickets', 'ticket_detail', 'new_ticket'] }}">Tickets</a>
+    </nav>
+    <div class="who">
+      <span>{{ current_user.name }} · {{ current_user.title }}</span>
+      <form method="post" action="{{ url_for('leave') }}">
+        <button type="submit" class="ghost">Switch account</button>
+      </form>
+    </div>
+    {% endif %}
+  </header>
+
+  <main id="main" class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for category, message in messages %}
+            <p class="flash {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <span>{{ project_name }}</span>
+    <span>University lab demo · Flask debug server · {{ group_name }}</span>
+    <span>Campus time {{ campus_now.strftime('%A, %d %b %Y %H:%M') }} PKT</span>
+  </footer>
+</body>
+</html>

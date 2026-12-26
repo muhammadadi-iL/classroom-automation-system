@@ -1,0 +1,32 @@
+<article class="classcard {{ item.status }}">
+  <div class="classmeta">
+    <span class="pill {{ item.status }}">{{ status_label(item.status) }}</span>
+    <span>{{ item.start_time }} – {{ item.end_time }}</span>
+  </div>
+  <h3>{{ item.course_code }} · {{ item.course_title }}</h3>
+  <p>{{ item.faculty_name }} · {{ item.room_code }}, {{ item.building }}</p>
+  {% if item.note %}
+    <p class="note">{{ item.note }}</p>
+  {% endif %}
+  <div class="actions">
+    {% if current_user.role in ['faculty', 'admin'] and (current_user.role == 'admin' or current_user.id == item.faculty_id) %}
+      <form method="post" action="{{ url_for('mark_class', slot_id=item.id) }}" class="inline">
+        <input type="hidden" name="status" value="live">
+        <button type="submit">Mark in session</button>
+      </form>
+      <form method="post" action="{{ url_for('mark_class', slot_id=item.id) }}" class="inline">
+        <input type="hidden" name="status" value="delayed">
+        <input type="hidden" name="note" value="Faculty asked students to wait. Class is delayed.">
+        <button type="submit" class="ghost">Mark delayed</button>
+      </form>
+      <form method="post" action="{{ url_for('mark_class', slot_id=item.id) }}" class="cancel">
+        <input type="hidden" name="status" value="cancelled">
+        <input name="note" required minlength="6" placeholder="Reason class is off">
+        <button type="submit" class="danger">Mark class off</button>
+      </form>
+    {% endif %}
+    {% if current_user.role == 'student' and item.status in ['upcoming', 'live', 'delayed', 'cancelled'] %}
+      <a class="textlink" href="{{ url_for('new_ticket', kind='class_off', slot=item.id) }}">Report class not held</a>
+    {% endif %}
+  </div>
+</article>

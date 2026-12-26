@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.title }} · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div>
+    <p class="eyebrow">Ticket #{{ ticket.id }}</p>
+    <h1>{{ ticket.title }}</h1>
+    <p class="lede">{{ ticket.description }}</p>
+  </div>
+  <span class="pill {{ ticket.status }}">{{ status_label(ticket.status) }}</span>
+</section>
+
+<dl class="meta">
+  <div><dt>Type</dt><dd>{{ 'Class off' if ticket.kind == 'class_off' else 'Maintenance' }}</dd></div>
+  <div><dt>Category</dt><dd>{{ category_label(ticket.category) }}</dd></div>
+  <div><dt>Priority</dt><dd>{{ priority_label(ticket.priority) }}</dd></div>
+  <div><dt>Room</dt><dd>{{ ticket.room_code or '—' }}</dd></div>
+  <div><dt>Course</dt><dd>{{ ticket.course_code or '—' }}</dd></div>
+  <div><dt>Opened by</dt><dd>{{ ticket.creator_name }}</dd></div>
+</dl>
+
+<section>
+  <h2>Ticket history</h2>
+  <ol class="history">
+    {% for update in updates %}
+      <li>
+        <strong>{{ update.author_name }}</strong>
+        <span class="pill {{ update.status }}">{{ status_label(update.status) }}</span>
+        <p>{{ update.note }}</p>
+        <time>{{ update.created_at }}</time>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+{% if can_update %}
+<form method="post" class="form">
+  <h2>Update ticket</h2>
+  <label>Status
+    <select name="status">
+      {% for item in statuses %}
+        <option value="{{ item }}" {{ 'selected' if item == ticket.status }}>{{ status_label(item) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Note
+    <textarea name="note" required minlength="4" rows="3" placeholder="What changed?"></textarea>
+  </label>
+  <button type="submit">Save update</button>
+</form>
+{% endif %}
+{% endblock %}

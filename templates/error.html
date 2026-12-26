@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Error {{ code }}</p>
+  <h1>{{ message }}</h1>
+  <p><a class="button" href="{{ url_for('dashboard') if current_user else url_for('enter') }}">Back to portal</a></p>
+</section>
+{% endblock %}

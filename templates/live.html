@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Live classes · {{ project_name }}{% endblock %}
+{% block content %}
+<section class="pagehead">
+  <div>
+    <p class="eyebrow">{{ session_day.strftime('%A, %d %B %Y') }}</p>
+    <h1>Live class board</h1>
+    <p class="lede">Status follows campus time. Faculty can mark a class in session, delayed, or off. A class-off mark generates a ticket.</p>
+  </div>
+</section>
+{% if notice %}
+  <p class="banner">{{ notice }}</p>
+{% elif classes %}
+  <div class="stack wide">
+    {% for item in classes %}
+      {% include "partials/class_card.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty">No classes are scheduled for this day.</p>
+{% endif %}
+{% endblock %}
